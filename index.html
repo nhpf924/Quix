@@ -1,129 +1,209 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="QUIX">
-<title>QUIX — daily word game</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<title>QUIX — dot-path word hunt</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='black'/%3E%3Ccircle cx='30' cy='30' r='12' fill='white'/%3E%3Ccircle cx='70' cy='50' r='12' fill='white'/%3E%3Ccircle cx='35' cy='75' r='12' fill='white'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#000;--fg:#fff;--dim:#8a8a8a;--line:#fff;--cell:#000}
-body.invert{--bg:#fff;--fg:#000;--dim:#666;--line:#000;--cell:#fff}
-html,body{margin:0;background:var(--bg);color:var(--fg)}
-body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100dvh;
- background-image:radial-gradient(var(--dim) 1px,transparent 1.2px);background-size:14px 14px;
- display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
-header{width:min(520px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:2px dotted var(--fg);padding-bottom:8px}
-h1{font-size:clamp(22px,7vw,34px);letter-spacing:.35em;margin:0;font-weight:900}
-h1 span{font-weight:300}
-.sub{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:2px}
-button{font:inherit;color:var(--fg);background:var(--bg);border:1.5px dotted var(--fg);padding:8px 10px;cursor:pointer;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
-button:active{transform:translateY(1px)}
-button.solid{background:var(--fg);color:var(--bg);border-style:solid;font-weight:900}
-.iconbtn{width:40px;height:40px;padding:0;font-size:17px}
-main{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;flex:1}
-.meta{width:100%;display:flex;justify-content:space-between;gap:8px;margin:12px 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.meta b{font-size:16px}
-#msg{min-height:22px;text-align:center;font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:6px 0}
-#board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;margin:4px 0 12px}
-.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.tile{width:min(15vw,58px);height:min(15vw,58px);border:2px dotted var(--dim);display:flex;align-items:center;justify-content:center;
- font-size:clamp(22px,7vw,32px);font-weight:900;background:var(--cell);text-transform:uppercase;position:relative}
-.tile.filled{border-color:var(--fg);border-style:solid}
-.tile.exact{background:var(--fg);color:var(--bg);border:2px solid var(--fg)}
-.tile.present{background:var(--bg);color:var(--fg);border:2px solid var(--fg);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--fg)}
-.tile.absent{color:var(--dim);border:2px dotted var(--dim);opacity:.55}
-.tile.pop{animation:pop .12s ease}
-.tile.flip{animation:flip .45s ease both}
-@keyframes pop{50%{transform:scale(1.08)}}
-@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-.shake{animation:shake .35s}
-@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-#timerwrap{width:min(340px,90%);height:8px;border:1px dotted var(--fg);margin:0 0 10px}
-#timer{height:100%;background:var(--fg);width:100%;transition:width .2s linear}
-#kb{width:100%;max-width:500px;display:flex;flex-direction:column;gap:6px;margin-top:auto}
-.krow{display:flex;gap:5px;justify-content:center}
-.key{flex:1;max-width:46px;height:52px;padding:0;font-size:15px;font-weight:800;border:1.5px dotted var(--fg)}
-.key.wide{flex:1.6;max-width:72px;font-size:11px}
-.key.exact{background:var(--fg);color:var(--bg);border-style:solid}
-.key.present{border-style:solid;box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 4px var(--fg)}
-.key.absent{opacity:.35}
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-dialog{background:var(--bg);color:var(--fg);border:2px dotted var(--fg);max-width:min(440px,92vw);padding:20px;font-family:inherit}
-dialog::backdrop{background:rgba(0,0,0,.8)}
-dialog h2{letter-spacing:.25em;text-transform:uppercase;margin-top:0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:14px 0}
-.stats b{display:block;font-size:26px}.stats span{font-size:10px;text-transform:uppercase;color:var(--dim);letter-spacing:.1em}
-.dist div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px}
-.dist i{display:block;height:16px;background:var(--fg);min-width:18px;color:var(--bg);font-style:normal;text-align:right;padding-right:4px;font-weight:900}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-.sw{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;border:2px solid var(--fg)}
-.sw.e{background:var(--fg)}.sw.p{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 4px var(--fg)}.sw.a{border-style:dotted;border-color:var(--dim);opacity:.6}
-footer{font-size:10px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;margin-top:10px;text-align:center}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<header>
- <div><h1>UN<span>COMMON</span></h1><div class="sub">one word · six tries · rarer is better</div></div>
- <div>
-  <button class="iconbtn" id="helpBtn" aria-label="How to play">?</button>
-  <button class="iconbtn" id="statsBtn" aria-label="Stats">▦</button>
-  <button class="iconbtn" id="invertBtn" aria-label="Invert black and white">◐</button>
- </div>
-</header>
-<main>
- <div class="meta"><span id="modeLabel">Daily</span><span>Score <b id="score">0</b></span><span>Streak <b id="streak">0</b></span></div>
- <div id="msg" role="status" aria-live="polite"></div>
- <div id="board" aria-label="Guess board"></div>
- <div id="timerwrap" title="Speed bonus"><div id="timer"></div></div>
- <div class="controls">
-   <button id="dailyBtn" class="solid">Daily</button>
-   <button id="practiceBtn">Practice</button>
-   <button id="shareBtn" hidden>Share result</button>
-   <button id="installBtn" hidden>Install</button>
- </div>
- <div id="kb" aria-label="Keyboard"></div>
+:root{--bg:#fff;--fg:#000;--mut:#666;--line:#000;--soft:#eee}
+html[data-theme=dark]{--bg:#000;--fg:#fff;--mut:#aaa;--line:#fff;--soft:#1c1c1c}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+background-image:radial-gradient(var(--soft) 1.2px,transparent 1.3px);background-size:18px 18px;min-height:100dvh}
+main{max-width:480px;margin:0 auto;padding:14px 16px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:42px;letter-spacing:.35em;margin:6px 0 0;font-weight:900}
+.sub{color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+button{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:999px;
+padding:9px 14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.96)}button.on{background:var(--fg);color:var(--bg)}
+#themeBtn{font-size:20px;line-height:1;padding:9px 13px}
+.modes{display:flex;gap:8px;margin:16px 0 10px}.modes button{flex:1}
+.stats{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:8px 2px}
+.stats b{color:var(--fg)}
+.card{border:2px solid var(--line);border-radius:22px;padding:14px;background:var(--bg)}
+.clue{text-align:center;font-size:15px}.clue b{letter-spacing:.15em}
+.slots{display:flex;justify-content:center;gap:7px;margin:12px 0 4px;min-height:42px}
+.slot{width:38px;height:42px;border:2px dotted var(--mut);border-radius:10px;display:grid;place-items:center;
+font-size:22px;font-weight:900}.slot.full{border-style:solid;border-color:var(--line);background:var(--fg);color:var(--bg)}
+#msg{text-align:center;min-height:22px;font-size:13px;color:var(--mut)}
+.boardWrap{position:relative;width:min(92vw,420px);aspect-ratio:1;margin:14px auto;touch-action:none;user-select:none}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+polyline{fill:none;stroke:var(--fg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7}
+.board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+.dot{position:relative;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.dot i{width:64%;aspect-ratio:1;border:2.5px solid var(--line);border-radius:50%;display:grid;place-items:center;
+font-style:normal;font-size:clamp(19px,6vw,27px);font-weight:900;background:var(--bg);transition:transform .12s}
+.dot.sel i{background:var(--fg);color:var(--bg);transform:scale(1.14)}
+.dot.start i{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--fg)}
+.dot.cursor i{outline:3px dotted var(--mut);outline-offset:4px}
+.dot small{position:absolute;top:4%;right:12%;font-size:11px;font-weight:900;z-index:3}
+.dot.hint i{animation:pulse .45s 3}@keyframes pulse{50%{transform:scale(1.3)}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.actions{display:flex;gap:8px}.actions button{flex:1;padding:13px 6px}
+.found{text-align:center;margin-top:14px;font-size:13px;color:var(--mut);line-height:1.7;word-break:break-word}
+.help{text-align:center;color:var(--mut);font-size:12px;line-height:1.6;margin-top:14px}
+</style></head><body><main>
+<div class="top"><div><h1>QUIX</h1><div class="sub">dot-path word hunt</div></div>
+<button id="themeBtn" aria-label="Toggle light or dark mode" title="Light / dark">☾</button></div>
+<div class="modes"><button id="dailyBtn">● DAILY</button><button id="practiceBtn">○ PRACTICE</button></div>
+<div class="stats"><span>ROUND <b id="round">1/3</b></span><span>TIME <b id="time">0:00</b></span>
+<span>SCORE <b id="score">0</b></span><span>STREAK <b id="streak">0</b></span></div>
+<section class="card">
+<div class="clue">Find the hidden word<br>Clue: <b id="clue">—</b> · <span id="len"></span> letters</div>
+<div class="slots" id="slots"></div><div id="msg">Start on the ringed dot. Trace touching dots.</div>
+<div class="boardWrap" id="wrap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="line" points=""/></svg>
+<div class="board" id="board"></div></div>
+<div class="actions"><button id="undoBtn">⌫ UNDO</button><button id="clearBtn">CLEAR</button>
+<button id="hintBtn">💡 HINT −75</button><button id="shareBtn">SHARE</button></div>
+<div class="found" id="found"></div></section>
+<p class="help">Drag or tap neighbouring dots (diagonals count).<br>
+Keyboard: arrows move · Enter picks · ⌫ undo · H hint</p>
 </main>
-<footer>Black = right place · ring = in word · dotted = not in word</footer>
-
-<dialog id="help">
- <h2>How to play</h2>
- <p>Guess the hidden five-letter word in six tries.</p>
- <p class="legend"><span><i class="sw e"></i>right place</span><span><i class="sw p"></i>in the word</span><span><i class="sw a"></i>not in word</span></p>
- <p><b>Rarer is better.</b> Every guess scores for its uncommon letters — J, Q, X and Z pay most, E and A least. Solving sooner and guessing faster adds bonus points. The daily word is the same for everyone; practice is endless and does not touch your streak.</p>
- <button class="solid" onclick="this.closest('dialog').close()">Play</button>
-</dialog>
-<dialog id="statsDlg">
- <h2>Stats</h2>
- <div class="stats">
-  <div><b id="sPlayed">0</b><span>played</span></div>
-  <div><b id="sWin">0%</b><span>won</span></div>
-  <div><b id="sStreak">0</b><span>streak</span></div>
-  <div><b id="sBest">0</b><span>best score</span></div>
- </div>
- <div class="dist" id="dist"></div>
- <button class="solid" onclick="this.closest('dialog').close()">Close</button>
-</dialog>
-
 <script>
 "use strict";
-const ANSWERS=`about above actor acute admit adopt adore adult after again agent agile agree ahead alarm album alert alien align alike alive alley allow alone aloud alpha altar alter amber amend ample amuse angel angle angry ankle annex annoy antic anvil aorta apart apple apply apron arbor ardor arena argue arise armor aroma arose array arrow arson ashen aside aspen asset atlas atoll attic audio audit augur avail avert avoid awake award aware awful awoke axial axiom azure bacon badge badly bagel baggy baked baker balmy banal bandy banjo barge baron basic basil basin basis bathe baton batty bayou beach beady beamy beard beast beaty beefy beery began begin begun beige being belch belle belly below bench bendy beret berry berth beset bevel bezel bible bicep biddy bigot bilge billy binge bingo biome birch birth bison bitty black blade blame blank blare blast blaze bleak bleat bleed bleep blend bless blimp blind blink bliss blitz bloat block blond blood bloom bluer bluff blunt blurt blush board boast bobby bogey boggy bogus boney bongo bonus booby boost booth booty booze borax bosom botch bound bowel bower boxer brace braid brain brake brand brash brass brave bravo brawl brawn bread break breed briar bribe brick bride brief brine bring brink briny brisk broad broil broke brood brook broom broth brown brunt brush brute budge buddy bugle build built bulky bully bunch bunny burly burst butte buxom buyer bylaw byway cabal cabin cable cacao cache cacti caddy cadet cagey cairn cameo canal candy canny canoe canon caper carat cargo carol carry carve caste catty caulk cause cavil cease cedar cello chafe chaff chain chair chalk champ chant chaos chard charm chart chase chasm cheap cheat check cheek cheer chess chest chick chide chief child chili chill chime china chink chirp chive chock choir choke chomp chord chore chose chuck chunk churn chute cider cigar cinch circa civic civil claim clamp clang clank clash clasp class clean clear cleat cleft clerk click cliff climb cling clink cloak clock clone close cloth cloud clout clove clown clued clump clung clunk coach coast cobra cocoa codex colic colon color comet comfy comic comma conch conic copse coral corgi couch cough could count coupe court coven cover covet covey cowed cower coyly crack craft cramp crane crank crape crash crass crate crave crawl craze creak cream credo creed creek creep creme crepe crept crest crick crier crime crimp crisp cross croup crowd crown crude cruel crumb crush crust crypt cubby cubic cumin cupel cupid curio curly curry curse curve cutie cycle cynic dacha daddy daffy daily dairy daisy dally dance dandy datum daunt death debar debit debug debut decal decay decor decoy decry defer degas deice deify deign deity delay delve demon demur denim denny dense depot depth derby deter detox deuce devil dhoti diary dicey dicot dicta digit dilly dimly dinar diner dingo dingy dinky diode dippy dirge dirty dishy ditch ditto ditty divan diver divot dizzy dodge dodgy dogma doily doing dolce dolly dolor domed donor donut`;
+const $=id=>document.getElementById(id);
+const savedTheme=localStorage.getItem("quix-theme");
+document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+function paintTheme(){$("themeBtn").textContent=document.documentElement.dataset.theme==="dark"?"☀":"☾";
+document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme==="dark"?"#000":"#fff"}
+$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";
+document.documentElement.dataset.theme=t;localStorage.setItem("quix-theme",t);paintTheme()};
+paintTheme();
+/*PURE-START*/
+const WORDS=`APPLE:a fruit;MOON:night light;DART:board game;FROG:pond hopper;CAKE:sweet bake;STAR:sky light;WOLF:wild dog;LAMP:it glows;BOOK:you read it;FISH:it swims;RAIN:wet weather;SNOW:cold flakes;TREE:has leaves;BIRD:it flies;GOLD:shiny metal;MILK:white drink;KEYS:open locks;WAVE:sea motion;WIND:moving air;FIRE:hot flames;PIZZA:cheesy food;TIGER:striped cat;OCEAN:big sea;PIANO:keys instrument;ROBOT:metal helper;CASTLE:king's home;DRAGON:fire breather;GUITAR:six strings;MONKEY:tree swinger;ROCKET:space flyer;BANANA:yellow fruit;ORANGE:fruit or colour;PURPLE:a colour;SILVER:grey metal;WINTER:cold season;SUMMER:warm season;GARDEN:plants grow there;PIRATE:sea raider;WIZARD:magic user;JUNGLE:thick forest;DESERT:dry sand;ISLAND:land in sea;BRIDGE:crosses water;TUNNEL:underground path;HARBOUR:boats rest here;LANTERN:portable light;COMPASS:points north;DIAMOND:sparkly gem;VOLCANO:erupting mountain;PENGUIN:flightless bird;OCTOPUS:eight arms;RAINBOW:colours in sky;THUNDER:storm noise;LIGHTNING:storm flash;CHOCOLATE:sweet treat;ADVENTURE:exciting trip;TELESCOPE:see far stars;BUTTERFLY:winged insect;WATERFALL:falling water;SNOWFLAKE:winter crystal;MOONLIGHT:night glow;FIREWORKS:sky explosions;SKATEBOARD:wheeled board;HELICOPTER:spinning blades;STRAWBERRY:red berry;BLACKBERRY:dark berry;LIGHTHOUSE:guides ships;SANDCASTLE:beach build;SNOWBOARD:winter board;BASKETBALL:hoop sport;FOOTBALL:goal sport;TENNIS:racket sport;GIRAFFE:long neck;ELEPHANT:big ears;KANGAROO:hopping animal;DOLPHIN:clever swimmer;TURTLE:slow shell;RABBIT:long ears;BEAR:big and furry;LION:king of beasts;ZEBRA:striped horse;HORSE:you ride it;SHEEP:woolly animal;GOAT:mountain climber;DUCK:pond bird;OWL:night bird;SPIDER:eight legs;SNAKE:no legs;SHARK:sea hunter;WHALE:huge swimmer;CRAB:sideways walker;SNAIL:slow shell carrier`.split(";").map(s=>{const[w,c]=s.split(":");return{w,c}});
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const NB=i=>{const x=i%5,y=(i/5)|0,out=[];for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){
+if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&nx<5&&ny>=0&&ny<5)out.push(ny*5+nx)}return out};
+function makePuzzle(seed,word){
+ const r=rng(seed);
+ for(let attempt=0;attempt<500;attempt++){
+  const path=[(r()*25)|0];
+  while(path.length<word.length){
+   const opts=NB(path[path.length-1]).filter(i=>!path.includes(i));
+   if(!opts.length)break;
+   path.push(opts[(r()*opts.length)|0]);
+  }
+  if(path.length<word.length)continue;
+  const fill="AEIOUAEIOURSTLNEBCDFGHJKLMNPQUVWXYZ"+word;
+  const grid=Array.from({length:25},()=>fill[(r()*fill.length)|0]);
+  path.forEach((cell,i)=>grid[cell]=word[i]);
+  return{grid,path};
+ }
+ throw new Error("no path");
+}
+function pickWords(seed,count){
+ const r=rng(seed),pool=[...WORDS],out=[];
+ while(out.length<count&&pool.length)out.push(pool.splice((r()*pool.length)|0,1)[0]);
+ return out;
+}
+const adjacent=(a,b)=>NB(a).includes(b);
+/*PURE-END*/
+let mode="daily",round=0,score=0,hints=0,chain=[],puzzle=null,entry=null,words=[],foundWords=[];
+let started=Date.now(),timer=null,cursor=0,dragging=false,finished=false,roundStart=Date.now();
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmt=s=>((s/60)|0)+":"+String(s%60).padStart(2,"0");
+function streak(){return +(localStorage.getItem("quix-streak")||0)}
+function render(){
+ $("dailyBtn").className=mode==="daily"?"on":"";$("practiceBtn").className=mode==="practice"?"on":"";
+ $("round").textContent=mode==="daily"?(Math.min(round+1,3)+"/3"):(round+1);
+ $("score").textContent=score;$("streak").textContent=streak();
+ $("clue").textContent=entry?entry.c:"—";$("len").textContent=entry?entry.w.length:"";
+ $("slots").innerHTML=entry?[...entry.w].map((_,i)=>`<div class="slot ${chain[i]!=null?"full":""}">${chain[i]!=null?puzzle.grid[chain[i]]:"·"}</div>`).join(""):"";
+ $("board").innerHTML=puzzle?puzzle.grid.map((ch,i)=>{
+  const at=chain.indexOf(i);
+  return `<button class="dot ${at>=0?"sel":""} ${i===puzzle.path[0]?"start":""} ${i===cursor?"cursor":""}" data-i="${i}" aria-label="${ch}"><i>${ch}</i>${at>=0?`<small>${at+1}</small>`:""}</button>`}).join(""):"";
+ $("line").setAttribute("points",chain.map(i=>`${(i%5)*20+10},${((i/5)|0)*20+10}`).join(" "));
+ $("found").textContent=foundWords.length?"Found: "+foundWords.join(" · "):"";
+}
+function msg(t){$("msg").textContent=t}
+function startRound(){
+ entry=words[round%words.length];
+ const seed=mode==="daily"?hash(today()+"-"+round):(Math.random()*1e9)|0;
+ if(mode==="practice"&&round>=words.length){words=pickWords(seed,20)}
+ entry=words[round%words.length];
+ puzzle=makePuzzle(seed^hash(entry.w),entry.w);
+ chain=[];hints=0;finished=false;cursor=puzzle.path[0];roundStart=Date.now();
+ msg("Start on the ringed dot. Trace touching dots.");render();
+}
+function newGame(m){
+ mode=m;round=0;score=0;foundWords=[];started=Date.now();
+ words=m==="daily"?pickWords(hash("quix-"+today()),3):pickWords((Math.random()*1e9)|0,20);
+ clearInterval(timer);timer=setInterval(()=>$("time").textContent=fmt(((Date.now()-started)/1000)|0),500);
+ $("time").textContent="0:00";startRound();
+}
+function completeDaily(){
+ const last=localStorage.getItem("quix-last"),y=new Date(Date.now()-864e5);
+ const ymd=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+ if(last!==today()){localStorage.setItem("quix-streak",last===ymd?streak()+1:1);localStorage.setItem("quix-last",today())}
+ const best=+(localStorage.getItem("quix-best")||0);
+ if(score>best)localStorage.setItem("quix-best",score);
+}
+function win(){
+ finished=true;
+ const secs=((Date.now()-roundStart)/1000)|0;
+ const pts=Math.max(100,1000-secs*3-hints*75);
+ score+=pts;foundWords.push(entry.w);render();
+ if(mode==="daily"&&round===2){completeDaily();render();
+  msg(`🎉 Daily done! ${entry.w} +${pts}. Score ${score}, streak ${streak()}. Tap SHARE.`);return}
+ msg(`✅ ${entry.w}! +${pts} — next word…`);
+ setTimeout(()=>{round++;startRound()},1100);
+}
+function pick(i){
+ if(finished||!puzzle)return;
+ cursor=i;
+ if(chain.length&&i===chain[chain.length-1]){render();return}
+ if(chain.length&&i===chain[chain.length-2]){chain.pop();render();return}
+ if(chain.includes(i)){msg("That dot is already in your path.");return}
+ if(!chain.length&&i!==puzzle.path[0]){msg("Start on the ringed dot ●");shake();return}
+ if(chain.length&&!adjacent(chain[chain.length-1],i)){msg("Dots must touch — diagonals count.");shake();return}
+ chain.push(i);render();
+ if(chain.length===entry.w.length){
+  const got=chain.map(c=>puzzle.grid[c]).join("");
+  if(got===entry.w)win();
+  else{msg(`“${got}” isn't it. Undo or clear and retry.`);shake()}
+ }
+}
+function shake(){const w=$("wrap");w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake")}
+function cellFromEvent(e){
+ const r=$("wrap").getBoundingClientRect();
+ const x=((e.clientX-r.left)/r.width*5)|0,y=((e.clientY-r.top)/r.height*5)|0;
+ return(x>=0&&x<5&&y>=0&&y<5)?y*5+x:null;
+}
+$("wrap").addEventListener("pointerdown",e=>{dragging=true;$("wrap").setPointerCapture(e.pointerId);
+ const i=cellFromEvent(e);if(i!=null)pick(i);e.preventDefault()});
+$("wrap").addEventListener("pointermove",e=>{if(!dragging)return;const i=cellFromEvent(e);if(i!=null)pick(i)});
+addEventListener("pointerup",()=>dragging=false);
+$("undoBtn").onclick=()=>{if(!finished){chain.pop();render()}};
+$("clearBtn").onclick=()=>{if(!finished){chain=[];msg("Cleared. Start on the ringed dot.");render()}};
+$("hintBtn").onclick=hint;
+function hint(){
+ if(finished)return;
+ const next=puzzle.path[chain.length];
+ if(next==null)return;
+ hints++;score=Math.max(0,score-0); /* cost taken from round points */
+ msg(`Hint: next dot is ${puzzle.grid[next]} (pulsing). −75 from this round.`);
+ render();const el=document.querySelector(`[data-i="${next}"]`);if(el)el.classList.add("hint");
+}
+$("dailyBtn").onclick=()=>newGame("daily");
+$("practiceBtn").onclick=()=>newGame("practice");
+$("shareBtn").onclick=async()=>{
+ const text=`QUIX ${mode==="daily"?today():"practice"} ● Score ${score} · Time ${$("time").textContent} · Streak ${streak()} · Found ${foundWords.length}${mode==="daily"?"/3":""}\nhttps://nhpf924.github.io/Quix/`;
  try{if(navigator.share)await navigator.share({text});else throw 0}
- catch{try{await navigator.clipboard.writeText(text);$("msg").textContent="Result copied."}catch{$("msg").textContent=text}}
+ catch(e){try{await navigator.clipboard.writeText(text);msg("Result copied — paste it anywhere.")}catch(_){msg(text)}}
 };
-let deferred=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").hidden=false});
-$("installBtn").onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("installBtn").hidden=true}};
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+addEventListener("keydown",e=>{
+ if(e.key.startsWith("Arrow")){e.preventDefault();
+  const x=cursor%5,y=(cursor/5)|0;
+  cursor=Math.min(4,Math.max(0,y+(e.key==="ArrowDown")-(e.key==="ArrowUp")))*5+
+         Math.min(4,Math.max(0,x+(e.key==="ArrowRight")-(e.key==="ArrowLeft")));render()}
+ else if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(cursor)}
+ else if(e.key==="Backspace"){chain.pop();render()}
+ else if(e.key.toLowerCase()==="h")hint();
+});
 newGame("daily");
-</script>
-</body>
-</html>
+</script></body></html>
