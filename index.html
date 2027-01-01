@@ -70,7 +70,7 @@ font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:va
 <div class="actions"><button id="undoBtn">⌫ UNDO</button><button id="clearBtn">CLEAR</button>
 <button id="hintBtn">💡 HINT −75</button><button id="shareBtn">SHARE</button></div>
 <div class="found" id="found"></div></section>
-<p class="help">Drag or tap neighbouring dots (diagonals count).<br>
+<p class="help"><button id="reminderBtn">🔔 Daily 10am reminder</button> <span id="reminderState"></span><br>Drag or tap neighbouring dots (diagonals count).<br>
 Keyboard: arrows move · Enter picks · ⌫ undo · H hint</p>
 </main>
 <dialog id="installDlg"><h2>INSTALL QUIX</h2><div id="installSteps"></div>
@@ -87,14 +87,27 @@ $("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dar
 document.documentElement.dataset.theme=t;localStorage.setItem("quix-theme",t);paintTheme()};
 paintTheme();
 /*PURE-START*/
-const WORDS=`APPLE:a fruit;MOON:night light;DART:board game;FROG:pond hopper;CAKE:sweet bake;STAR:sky light;WOLF:wild dog;LAMP:it glows;BOOK:you read it;FISH:it swims;RAIN:wet weather;SNOW:cold flakes;TREE:has leaves;BIRD:it flies;GOLD:shiny metal;MILK:white drink;KEYS:open locks;WAVE:sea motion;WIND:moving air;FIRE:hot flames;PIZZA:cheesy food;TIGER:striped cat;OCEAN:big sea;PIANO:keys instrument;ROBOT:metal helper;CASTLE:king's home;DRAGON:fire breather;GUITAR:six strings;MONKEY:tree swinger;ROCKET:space flyer;BANANA:yellow fruit;ORANGE:fruit or colour;PURPLE:a colour;SILVER:grey metal;WINTER:cold season;SUMMER:warm season;GARDEN:plants grow there;PIRATE:sea raider;WIZARD:magic user;JUNGLE:thick forest;DESERT:dry sand;ISLAND:land in sea;BRIDGE:crosses water;TUNNEL:underground path;HARBOUR:boats rest here;LANTERN:portable light;COMPASS:points north;DIAMOND:sparkly gem;VOLCANO:erupting mountain;PENGUIN:flightless bird;OCTOPUS:eight arms;RAINBOW:colours in sky;THUNDER:storm noise;LIGHTNING:storm flash;CHOCOLATE:sweet treat;ADVENTURE:exciting trip;TELESCOPE:see far stars;BUTTERFLY:winged insect;WATERFALL:falling water;SNOWFLAKE:winter crystal;MOONLIGHT:night glow;FIREWORKS:sky explosions;SKATEBOARD:wheeled board;HELICOPTER:spinning blades;STRAWBERRY:red berry;BLACKBERRY:dark berry;LIGHTHOUSE:guides ships;SANDCASTLE:beach build;SNOWBOARD:winter board;BASKETBALL:hoop sport;FOOTBALL:goal sport;TENNIS:racket sport;GIRAFFE:long neck;ELEPHANT:big ears;KANGAROO:hopping animal;DOLPHIN:clever swimmer;TURTLE:slow shell;RABBIT:long ears;BEAR:big and furry;LION:king of beasts;ZEBRA:striped horse;HORSE:you ride it;SHEEP:woolly animal;GOAT:mountain climber;DUCK:pond bird;OWL:night bird;SPIDER:eight legs;SNAKE:no legs;SHARK:sea hunter;WHALE:huge swimmer;CRAB:sideways walker;SNAIL:slow shell carrier`.split(";").map(s=>{const[w,c]=s.split(":");return{w,c}});
+const WORDS=`APPLE:a fruit;MOON:night light;DART:board game;FROG:pond hopper;CAKE:sweet bake;STAR:sky light;WOLF:wild dog;LAMP:it glows;BOOK:you read it;FISH:it swims;RAIN:wet weather;SNOW:cold flakes;TREE:has leaves;BIRD:it flies;GOLD:shiny metal;MILK:white drink;KEYS:open locks;WAVE:sea motion;WIND:moving air;FIRE:hot flames;PIZZA:cheesy food;TIGER:striped cat;OCEAN:big sea;PIANO:keys instrument;ROBOT:metal helper;CASTLE:king's home;DRAGON:fire breather;GUITAR:six strings;MONKEY:tree swinger;ROCKET:space flyer;BANANA:yellow fruit;ORANGE:fruit or colour;PURPLE:a colour;SILVER:grey metal;WINTER:cold season;SUMMER:warm season;GARDEN:plants grow there;PIRATE:sea raider;WIZARD:magic user;JUNGLE:thick forest;DESERT:dry sand;ISLAND:land in sea;BRIDGE:crosses water;TUNNEL:underground path;HARBOUR:boats rest here;LANTERN:portable light;COMPASS:points north;DIAMOND:sparkly gem;VOLCANO:erupting mountain;PENGUIN:flightless bird;OCTOPUS:eight arms;RAINBOW:colours in sky;THUNDER:storm noise;LIGHTNING:storm flash;CHOCOLATE:sweet treat;ADVENTURE:exciting trip;TELESCOPE:see far stars;BUTTERFLY:winged insect;WATERFALL:falling water;SNOWFLAKE:winter crystal;MOONLIGHT:night glow;FIREWORKS:sky explosions;SKATEBOARD:wheeled board;HELICOPTER:spinning blades;STRAWBERRY:red berry;BLACKBERRY:dark berry;LIGHTHOUSE:guides ships;SANDCASTLE:beach build;SNOWBOARD:winter board;BASKETBALL:hoop sport;FOOTBALL:goal sport;TENNIS:racket sport;GIRAFFE:long neck;ELEPHANT:big ears;KANGAROO:hopping animal;DOLPHIN:clever swimmer;TURTLE:slow shell;RABBIT:long ears;BEAR:big and furry;LION:king of beasts;ZEBRA:striped horse;HORSE:you ride it;SHEEP:woolly animal;GOAT:mountain climber;DUCK:pond bird;OWL:night bird;SPIDER:eight legs;SNAKE:no legs;SHARK:sea hunter;WHALE:huge swimmer;CRAB:sideways walker;SNAIL:slow shell carrier;CAT:a pet that meows;DOG:a pet that barks;PIG:muddy farm animal;COW:gives milk;HEN:lays eggs;FOX:orange and sly;DEER:antlered animal;MOUSE:small squeaker;BEE:makes honey;ANT:tiny picnic raider;BEETLE:armoured bug;EAGLE:soaring hunter;JELLYFISH:stinging drifter;SEAHORSE:tiny sea horse;STARFISH:five-armed sea star;GORILLA:big ape;PANDA:bamboo eater;KOALA:eucalyptus sleeper;HIPPO:river giant;RHINO:horned giant;CROCODILE:snappy river reptile;ALLIGATOR:swamp reptile;LIZARD:scaly sunbather;CHAMELEON:colour changer;HEDGEHOG:spiky ball;SQUIRREL:nut hoarder;BADGER:black and white digger;OTTER:river swimmer;BEAVER:dam builder;MOOSE:giant antlers;BUFFALO:plains grazer;CAMEL:desert hump;DONKEY:stubborn brayer;CHICKEN:clucking bird;TURKEY:big farm bird;PEACOCK:feather fan;FLAMINGO:pink wader;OSTRICH:fast big bird;PARROT:talking bird;ROBIN:red breast;SPARROW:small brown bird;SEAGULL:seaside squawker;PUFFIN:colourful beak;WALRUS:tusked swimmer;SEAL:clapping swimmer;POLAR:arctic bear type;CHEETAH:fastest cat;LEOPARD:spotted cat;JAGUAR:jungle cat;LYNX:tufted ears;HYENA:laughing hunter;MEERKAT:desert lookout;WOMBAT:burrowing marsupial;PLATYPUS:egg-laying mammal;ARMADILLO:armoured digger;PORCUPINE:quill carrier;SKUNK:stinky sprayer;RACCOON:masked bandit;HAMSTER:cheek stuffer;GERBIL:desert pet;FERRET:slim hunter;MOLE:underground digger;BAT:night flyer;MOTH:night flutterer;DRAGONFLY:pond dart;LADYBIRD:spotted beetle;WASP:striped stinger;HORNET:big wasp;CRICKET:chirping insect;MANTIS:praying insect;SCORPION:stinging tail;LOBSTER:clawed sea food;SHRIMP:small prawn;OYSTER:pearl maker;CLAM:two shells;SQUID:ten tentacles;EEL:electric fish;TROUT:river fish;SALMON:pink fish;COD:white fish;TUNA:big sea fish;PIKE:sharp river fish;PERCH:striped fish;CARP:pond fish;GOLDFISH:orange pet fish;ANGELFISH:tropical fish;CLOWNFISH:orange reef fish;STINGRAY:flat sea glider;ALBATROSS:ocean glider;FALCON:fast hunter bird;HAWK:sharp-eyed hunter;KESTREL:hovering falcon;MAGPIE:black and white thief;CROW:black clever bird;RAVEN:big black bird;SWAN:white neck bird;GOOSE:honking bird;HERON:long-legged fisher;STORK:baby bringer;CRANE:tall wader;EMU:aussie runner;KIWI:night bird or fruit;TOUCAN:big beak bird;MACAW:colourful parrot;BUDGIE:small pet parrot;CANARY:yellow singer;FINCH:small seed eater;WREN:tiny brown bird;THRUSH:speckled singer;BLACKBIRD:dark singer;STARLING:murmuration bird;PIGEON:city bird;DOVE:peace bird;PEAR:green fruit;PEACH:fuzzy fruit;PLUM:purple fruit;GRAPE:bunch fruit;MELON:big juicy fruit;LEMON:sour yellow;MANGO:tropical fruit;FIG:sweet seedy fruit;DATE:sweet palm fruit;OLIVE:pizza topping fruit;CHERRY:red stone fruit;BERRY:small fruit;RASPBERRY:pink berry;BLUEBERRY:blue berry;PEANUT:salty snack nut;ALMOND:oval nut;WALNUT:brain-shaped nut;HAZELNUT:chocolate nut;CASHEW:curved nut;CHESTNUT:roasting nut;COCONUT:hard tropical nut;PINEAPPLE:spiky fruit;AVOCADO:green toast topper;TOMATO:red salad fruit;POTATO:chip maker;CARROT:orange root;ONION:makes you cry;GARLIC:vampire repellent;PEPPER:spicy or sweet;CUCUMBER:cool green slice;LETTUCE:salad leaves;CABBAGE:round leaves;BROCCOLI:green trees;SPINACH:green leaves;PEAS:small green balls;BEANS:toast toppers;SWEETCORN:yellow cob;MUSHROOM:fungi food;PUMPKIN:halloween squash;SQUASH:orange veg;COURGETTE:green squash;AUBERGINE:purple veg;CELERY:crunchy sticks;LEEK:long green onion;RADISH:peppery root;BEETROOT:purple root;PARSNIP:pale root;TURNIP:round root;GINGER:spicy root;CHILLI:hot pepper;BASIL:pesto herb;MINT:fresh herb;PARSLEY:green garnish;THYME:small herb;ROSEMARY:woody herb;OREGANO:pizza herb;CINNAMON:warm spice;VANILLA:ice cream flavour;COCOA:chocolate bean;COFFEE:morning drink;TEA:cuppa;CHEESE:dairy slice;BUTTER:toast spread;YOGHURT:spoonable dairy;CREAM:cake topper;EGG:breakfast oval;BACON:crispy strips;SAUSAGE:banger;HAM:sandwich meat;BEEF:cow meat;PORK:pig meat;LAMB:young sheep meat;STEAK:grilled beef;BURGER:patty in bun;PASTA:italian noodles;NOODLES:long strands;RICE:white grains;BREAD:loaf slices;TOAST:grilled bread;BAGEL:ring bread;MUFFIN:cupcake cousin;PANCAKE:flat breakfast cake;WAFFLE:grid cake;BISCUIT:tea dunker;COOKIE:choc chip treat;PIE:pastry dish;TART:open pie;PUDDING:dessert;ICE:cream treat start;SORBET:fruity frozen dessert;HONEY:bee sweetener;JAM:toast spread;SYRUP:sticky sweet;SUGAR:sweet crystals;SALT:seasoning;FLOUR:baking powder base;SOUP:bowl warmer;SALAD:leafy bowl;SANDWICH:two-slice lunch;WRAP:rolled lunch;TACO:folded mexican;BURRITO:big wrapped mexican;CURRY:spicy dish;KEBAB:skewer meat;SUSHI:japanese rolls;RAMEN:noodle soup;DUMPLING:steamed parcel;PRETZEL:twisted snack;POPCORN:cinema snack;CRISPS:packet snack;CARAMEL:sticky toffee;TOFFEE:chewy sweet;FUDGE:soft sweet;JELLY:wobbly dessert;CUSTARD:yellow sauce;GRAVY:roast sauce;KETCHUP:tomato sauce;MAYONNAISE:egg sauce;MUSTARD:yellow sauce;VINEGAR:sour liquid;SUN:day star;PLANET:orbiting world;COMET:icy visitor;METEOR:shooting star;ASTEROID:space rock;GALAXY:star city;NEBULA:gas cloud;ECLIPSE:shadow event;ORBIT:circling path;ASTRONAUT:space traveller;SATELLITE:orbiting machine;GRAVITY:pulling force;UNIVERSE:everything;COSMOS:the universe;VENUS:morning planet;MARS:red planet;JUPITER:biggest planet;SATURN:ringed planet;MERCURY:fastest planet;NEPTUNE:blue planet;URANUS:tilted planet;PLUTO:dwarf planet;EARTH:our planet;HAIL:ice pellets;SLEET:rain snow mix;FROST:icy coating;FOG:low cloud;MIST:light fog;CLOUD:sky fluff;STORM:wild weather;BREEZE:gentle wind;GALE:strong wind;HURRICANE:spinning storm;TORNADO:twisting funnel;BLIZZARD:snow storm;DROUGHT:no rain spell;FLOOD:too much water;TIDE:sea in and out;SEA:salty water;LAKE:still water;RIVER:flowing water;STREAM:small river;POND:small lake;POOL:swimming place;BEACH:sandy shore;COAST:sea edge;CLIFF:steep rock;MOUNTAIN:big peak;VALLEY:low land;HILL:small rise;FOREST:tree land;OASIS:desert water;GLACIER:ice river;CANYON:deep gorge;CAVE:underground hollow;TOWER:tall building;PYRAMID:egyptian tomb;TEMPLE:holy building;PALACE:royal home;COTTAGE:small house;VILLAGE:small town;WINDMILL:sail spinner;FARM:fields and animals;FIELD:grass land;MEADOW:flower field;ORCHARD:fruit trees;VINEYARD:grape field;FLOWER:pretty bloom;ROSE:red flower;TULIP:spring cup flower;DAISY:white petals;SUNFLOWER:tall yellow flower;LILY:pond flower;ORCHID:exotic flower;VIOLET:purple flower;LAVENDER:purple scent;POPPY:red field flower;DAFFODIL:spring trumpet;SNOWDROP:first spring flower;BLUEBELL:woodland bell;IVY:climbing leaves;FERN:feathery leaves;MOSS:green carpet;CACTUS:spiky desert plant;BAMBOO:fast grass;PALM:tropical tree;OAK:acorn tree;PINE:cone tree;BIRCH:white bark tree;WILLOW:droopy tree;MAPLE:syrup tree;CHAIR:you sit on it;TABLE:flat top furniture;DESK:work table;BED:sleep place;SOFA:couch;ARMCHAIR:comfy seat;STOOL:backless seat;BENCH:long seat;CANDLE:wax light;MIRROR:shows your face;CLOCK:tells time;WATCH:wrist time;KEY:opens lock;LOCK:keeps shut;DOOR:opens and closes;WINDOW:glass opening;STAIRS:steps up;ROOF:house top;FLOOR:under your feet;WALL:room divider;KITCHEN:cooking room;BATHROOM:wash room;BEDROOM:sleep room;GARAGE:car house;SHED:tool hut;ATTIC:roof room;CELLAR:underground room;OVEN:cooking box;FRIDGE:cold box;FREEZER:ice box;TOASTER:bread browner;KETTLE:boils water;MICROWAVE:quick cooker;WASHER:laundry machine;DRYER:clothes dryer;SHOWER:rain wash;BATH:tub wash;SINK:wash basin;TOILET:loo;TOWEL:drying cloth;SOAP:wash bar;SHAMPOO:hair wash;TOOTHBRUSH:teeth cleaner;COMB:hair tidier;BRUSH:paint or hair;SCISSORS:cutting tool;KNIFE:sharp cutter;FORK:pronged eater;SPOON:scooper;PLATE:flat dish;BOWL:round dish;CUP:drink holder;MUG:big cup;GLASS:see-through cup;BOTTLE:drink container;JAR:glass pot;PAN:frying vessel;POT:cooking vessel;TRAY:carry flat;BASKET:carry weave;BOX:container;BAG:carry sack;SUITCASE:travel case;BACKPACK:shoulder bag;WALLET:money holder;PURSE:coin holder;PHONE:call maker;COMPUTER:screen machine;LAPTOP:folding computer;TABLET:touch screen;CAMERA:photo taker;TELEVISION:tv screen;RADIO:music box;SPEAKER:sound maker;HEADPHONES:ear music;KEYBOARD:typing board;PRINTER:paper maker;CHARGER:power filler;BATTERY:power cell;CABLE:wire connector;DRONE:flying camera;CONSOLE:games machine;CONTROLLER:game pad;JOYSTICK:game stick;CAR:road vehicle;BUS:big passenger vehicle;TRAIN:rail vehicle;TRAM:street rail car;TAXI:hire car;VAN:delivery vehicle;LORRY:big truck;TRUCK:haulage vehicle;TRACTOR:farm vehicle;DIGGER:earth mover;BOAT:water vessel;SHIP:big boat;YACHT:sailing boat;CANOE:paddle boat;KAYAK:small paddle boat;FERRY:crossing boat;SUBMARINE:underwater boat;PLANE:flying machine;BALLOON:hot air flyer;GLIDER:silent flyer;BICYCLE:two wheels;MOTORBIKE:engine bike;SCOOTER:stand ride;ROLLER:skate wheel;WHEEL:round roller;ENGINE:motor;SAIL:wind catcher;ANCHOR:boat stopper;MAP:place picture;GLOBE:world ball;TICKET:entry pass;PASSPORT:travel book;LUGGAGE:travel bags;HOTEL:sleep away place;MUSEUM:old things place;LIBRARY:book place;SCHOOL:learning place;HOSPITAL:healing place;MARKET:stall shopping;SHOP:buying place;BAKERY:bread shop;BUTCHER:meat shop;PHARMACY:medicine shop;STATION:train place;AIRPORT:plane place;THEATRE:stage place;CINEMA:film place;STADIUM:sport arena;GYM:exercise place;PARK:green play place;PLAYGROUND:swing place;ZOO:animal place;AQUARIUM:fish place;CIRCUS:big top show;FAIR:rides and stalls;GOLF:hole sport;RUGBY:oval ball sport;HOCKEY:stick sport;BASEBALL:bat and bases;BOXING:punch sport;JUDO:throw sport;KARATE:chop sport;SWIMMING:pool sport;RUNNING:fast legs;CYCLING:bike sport;SKIING:snow slopes;SKATING:ice glide;SURFING:wave ride;CLIMBING:rock up;FISHING:rod and line;CAMPING:tent nights;HIKING:long walk;DARTS:board game;CHESS:king game;DRAUGHTS:checker game;DOMINOES:dot tiles;PUZZLE:jigsaw challenge;CARDS:deck game;DICE:rolled cubes;BOWLING:pin knock;ARCHERY:bow and arrow;FENCING:sword sport;ROWING:boat pull;SAILING:wind boat;DIVING:pool plunge;GYMNASTICS:flip sport;ATHLETICS:track and field;MARATHON:long race;SPRINT:short race;RELAY:team race;TROPHY:winner cup;MEDAL:winner disc;GOAL:score point;POINT:score unit;MATCH:game contest;TEAM:group players;PLAYER:game person;REFEREE:rule keeper;COACH:team teacher;COURT:tennis area;PITCH:football field;TRACK:running loop;RING:boxing square;NET:goal mesh;BALL:round player;RACKET:tennis bat;GLOVE:hand cover;HELMET:head guard;BOOTS:foot wear;TRAINERS:running shoes;HAT:head wear;CAP:peak hat;SCARF:neck wrap;GLOVES:hand warmers;COAT:winter wear;JACKET:light coat;JUMPER:woolly top;HOODIE:hooded top;TSHIRT:short sleeve top;SHIRT:button top;DRESS:one piece outfit;SKIRT:waist outfit;TROUSERS:leg wear;JEANS:denim trousers;SHORTS:short trousers;SOCKS:foot tubes;SHOES:foot wear;SANDALS:open shoes;SLIPPERS:indoor shoes;PYJAMAS:night clothes;SWIMSUIT:pool outfit;UNIFORM:school outfit;SUIT:smart outfit;TIE:neck strip;BELT:waist strap;BUTTON:fastener;ZIP:teeth fastener;POCKET:cloth pouch;GLASSES:eye helpers;SUNGLASSES:shade eyes;EARRING:ear jewel;NECKLACE:neck jewel;BRACELET:wrist jewel;CROWN:royal hat;WIG:fake hair;MASK:face cover;COSTUME:dress up outfit;VIOLIN:bow strings;CELLO:big violin;FLUTE:blow tube;TRUMPET:brass blast;TROMBONE:slide brass;CLARINET:reed woodwind;SAXOPHONE:jazzy brass;OBOE:double reed;HARP:string triangle;DRUM:beat skin;CYMBAL:crash disc;XYLOPHONE:bar music;BANJO:twang strings;UKULELE:small guitar;HARMONICA:mouth organ;ACCORDION:squeeze box;BAGPIPES:scottish pipes;ORGAN:church keys;MICROPHONE:voice catcher;AMPLIFIER:loud maker;SONG:tune with words;MELODY:tune line;RHYTHM:beat pattern;CHORUS:sing together;CONCERT:music show;OPERA:singing play;BALLET:dance show;DANCE:move to music;DISCO:dance party;PARTY:celebration;BIRTHDAY:age day;WEDDING:marriage day;HOLIDAY:time off;PICNIC:outdoor lunch;BARBECUE:grill party;CONFETTI:paper bits;PRESENTS:gifts;RIBBON:gift tie;BANNER:sign cloth;POSTER:wall picture;PAINTING:art picture;DRAWING:pencil picture;SCULPTURE:carved art;PHOTO:camera picture;MOVIE:film;CARTOON:animated film;STORY:tale;NOVEL:long story;POEM:verse;COMIC:picture story;MAGAZINE:glossy pages;NEWSPAPER:daily pages;LETTER:posted message;PARCEL:posted box;STAMP:post sticker;ENVELOPE:letter cover;PENCIL:write stick;PEN:ink writer;CRAYON:colour stick;MARKER:thick pen;RULER:measure straight;ERASER:rub out;NOTEBOOK:write book;DIARY:daily book;CALENDAR:date chart;ATLAS:map book;DICTIONARY:word book;RED:stop colour;BLUE:sky colour;GREEN:grass colour;YELLOW:sun colour;PINK:light red;BROWN:earth colour;BLACK:dark colour;WHITE:light colour;GREY:cloud colour;BRONZE:third place colour;CIRCLE:round shape;SQUARE:four equal sides;TRIANGLE:three sides;RECTANGLE:long square;OVAL:egg shape;HEART:love shape;CRESCENT:moon shape;SPIRAL:curl shape;ZIGZAG:sharp turns;STRIPE:line band;CHECK:pattern squares;DOT:small circle;LINE:straight mark;CROSS:plus shape;ARROW:pointing shape;SHIELD:guard shape`.split(";").map(s=>{const[w,c]=s.split(":");return{w,c}});
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 const NB=i=>{const x=i%5,y=(i/5)|0,out=[];for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){
 if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&nx<5&&ny>=0&&ny<5)out.push(ny*5+nx)}return out};
+function countSolutions(grid,word,start,cap){
+ let n=0;const used=new Set([start]);
+ (function dfs(cell,i){
+  if(n>=cap)return;
+  if(i===word.length){n++;return}
+  for(const nb of NB(cell)){
+   if(used.has(nb)||grid[nb]!==word[i])continue;
+   used.add(nb);dfs(nb,i+1);used.delete(nb);
+   if(n>=cap)return;
+  }
+ })(start,1);
+ return n;
+}
 function makePuzzle(seed,word){
  const r=rng(seed);
- for(let attempt=0;attempt<500;attempt++){
+ for(let attempt=0;attempt<600;attempt++){
   const path=[(r()*25)|0];
   while(path.length<word.length){
    const opts=NB(path[path.length-1]).filter(i=>!path.includes(i));
@@ -105,6 +118,7 @@ function makePuzzle(seed,word){
   const fill="AEIOUAEIOURSTLNEBCDFGHJKLMNPQUVWXYZ"+word;
   const grid=Array.from({length:25},()=>fill[(r()*fill.length)|0]);
   path.forEach((cell,i)=>grid[cell]=word[i]);
+  if(countSolutions(grid,word,path[0],2)!==1)continue;
   return{grid,path};
  }
  throw new Error("no path");
@@ -113,6 +127,18 @@ function pickWords(seed,count){
  const r=rng(seed),pool=[...WORDS],out=[];
  while(out.length<count&&pool.length)out.push(pool.splice((r()*pool.length)|0,1)[0]);
  return out;
+}
+function dailyWords(dateStr){
+ if(dateStr<="2027-01-01")return pickWords(hash("quix-"+dateStr),3);
+ /* Hidden generator: seeded shuffle of the whole bank in cycles, so the
+    3 daily words never repeat until every word has been used once. */
+ const day=Math.floor((Date.parse(dateStr+"T12:00:00Z")-Date.parse("2027-01-01T12:00:00Z"))/864e5);
+ const N=WORDS.length,cycle=Math.floor(day*3/N),pos=((day*3)%N+N)%N;
+ const pool=[...WORDS],r=rng(hash("quix-cycle-"+cycle));
+ for(let i=pool.length-1;i>0;i--){const j=(r()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+ const out=[];
+ for(let k=0;k<3;k++)out.push(pool[(pos+k)%N]);
+ return out.sort((a,b)=>a.w.length-b.w.length);
 }
 const adjacent=(a,b)=>NB(a).includes(b);
 /*PURE-END*/
@@ -149,7 +175,7 @@ function startRound(){
 }
 function newGame(m){
  mode=m;round=0;score=0;foundWords=[];started=Date.now();
- words=m==="daily"?pickWords(hash("quix-"+today()),3):pickWords((Math.random()*1e9)|0,20);
+ words=m==="daily"?dailyWords(today()):pickWords((Math.random()*1e9)|0,20);
  clearInterval(timer);timer=setInterval(()=>$("time").textContent=fmt(((Date.now()-started)/1000)|0),500);
  $("time").textContent="0:00";startRound();
 }
@@ -254,6 +280,69 @@ addEventListener("keydown",e=>{
  else if(e.key==="Backspace"){chain.pop();render()}
  else if(e.key.toLowerCase()==="h")hint();
 });
+/* Daily 10am reminder — honest limits: QUIX has no server, so there is
+   no true push. The reminder fires at 10:00 while QUIX is open, or when
+   QUIX is next opened after 10:00. On iPhone it needs QUIX installed to
+   the Home Screen and notification permission allowed. */
+function reminderOn(){return localStorage.getItem("quix-reminder")==="on"}
+function paintReminder(){
+ $("reminderBtn").className=reminderOn()?"on":"";
+ $("reminderState").textContent=reminderOn()
+  ?(typeof Notification!=="undefined"&&Notification.permission==="granted"
+    ?"on — 10:00 daily":"on — notifications not allowed yet")
+  :"off";
+}
+async function fireReminder(){
+ const title="QUIX — today's 3 words are ready ●";
+ const opts={body:"Trace today's hidden words and keep your streak alive.",
+  icon:"icon.png",badge:"icon.png",tag:"quix-daily"};
+ try{
+  const reg=await navigator.serviceWorker?.getRegistration();
+  if(reg&&reg.showNotification){await reg.showNotification(title,opts);return true}
+ }catch(_){}
+ try{if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
+  new Notification(title,opts);return true}}catch(_){}
+ msg("🔔 Today's QUIX is ready — 3 new words!");
+ return false;
+}
+async function checkReminder(){
+ paintReminder();
+ if(!reminderOn())return;
+ const now=new Date(),due=new Date(now);due.setHours(10,0,0,0);
+ if(now<due)return;
+ if(localStorage.getItem("quix-last")===today())return;
+ if(localStorage.getItem("quix-reminded")===today())return;
+ localStorage.setItem("quix-reminded",today());
+ await fireReminder();
+}
+function scheduleReminder(){
+ const now=new Date(),next=new Date(now);next.setHours(10,0,0,0);
+ if(next<=now)next.setDate(next.getDate()+1);
+ setTimeout(()=>{checkReminder();scheduleReminder()},Math.min(next-now,2147483647));
+}
+$("reminderBtn").onclick=async()=>{
+ if(reminderOn()){localStorage.setItem("quix-reminder","off");paintReminder();
+  msg("Daily reminder off.");return}
+ localStorage.setItem("quix-reminder","on");
+ let perm="unsupported";
+ if(typeof Notification!=="undefined"){
+  perm=Notification.permission;
+  if(perm==="default"){try{perm=await Notification.requestPermission()}catch(_){}}
+ }
+ paintReminder();
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(perm==="granted")
+  msg("🔔 Reminder on for 10:00. No server push, so it fires while QUIX is open, or when you next open it after 10.");
+ else if(ios&&!standalone)
+  msg("🔔 Reminder set. On iPhone, install QUIX to your Home Screen first (⬇ INSTALL), then allow notifications — Safari tabs can't send them.");
+ else
+  msg("🔔 Reminder set, but notifications aren't allowed. You'll get an in-app nudge when you open QUIX after 10:00.");
+ checkReminder();
+};
+paintReminder();scheduleReminder();
+setInterval(checkReminder,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkReminder()});
+addEventListener("load",()=>setTimeout(checkReminder,800));
 /* PWA install + offline */
 let deferredInstall=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;

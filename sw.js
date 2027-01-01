@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="quix-v1";
+const CACHE="quix-v2";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
@@ -27,5 +27,14 @@ self.addEventListener("fetch",e=>{
         const c=await caches.open(CACHE);c.put(e.request,r.clone())}
       return r}
     catch(_){return hit||Response.error()}
+  })());
+});
+
+self.addEventListener("notificationclick",e=>{
+  e.notification.close();
+  e.waitUntil((async()=>{
+    const wins=await clients.matchAll({type:"window",includeUncontrolled:true});
+    for(const w of wins){if("focus" in w)return w.focus()}
+    return clients.openWindow("./");
   })());
 });
