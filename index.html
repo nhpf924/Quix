@@ -20,14 +20,16 @@ html{color-scheme:light;background:#f9a8d4;background:linear-gradient(165deg,#ff
 background-image:radial-gradient(var(--soft) 1.2px,transparent 1.3px),linear-gradient(165deg,var(--g1),var(--g2));background-size:18px 18px,100% 100%;background-attachment:fixed;min-height:100vh;min-height:100dvh;min-height:100lvh}
 main{width:100%;max-width:480px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{font-size:32px;letter-spacing:.3em;margin:2px 0 0;font-weight:900}
+h1{font-size:28px;letter-spacing:.22em;margin:2px 0 0;font-weight:900}
 .sub{color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 button{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:999px;
 padding:8px 12px;font-weight:700;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.96)}button.on{background:var(--fg);color:var(--inv)}
-#themeBtn{font-size:18px;line-height:1;padding:8px 12px;flex:none}
+#themeBtn{font-size:16px;line-height:1;padding:8px 10px;flex:none}
 .topbtns{display:flex;gap:6px;flex:none;align-items:center}
-#installBtn{font-size:12px;padding:10px 12px;white-space:nowrap}
+#installBtn{font-size:11px;padding:9px 9px;white-space:nowrap}
+#reminderBtn{font-size:11px;padding:9px 9px;white-space:nowrap}
+@media(max-width:360px){h1{font-size:22px}.topbtns{gap:4px}#installBtn,#reminderBtn{padding:8px 6px;font-size:10px}#themeBtn{padding:7px 8px}}
 dialog{background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:20px;max-width:min(400px,92vw);padding:20px;font-family:inherit;line-height:1.6}
 dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{margin:0 0 8px;letter-spacing:.15em}dialog ol{margin:8px 0;padding-left:22px}
 .modes{display:flex;gap:8px;margin:10px 0 6px}.modes button{flex:1;min-width:0;padding:8px 4px}
@@ -57,7 +59,7 @@ font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:va
 .help{text-align:center;color:var(--mut);font-size:11px;line-height:1.45;margin:8px 0 0}
 </style></head><body><main>
 <div class="top"><div><h1>QUIX</h1><div class="sub">dot-path word hunt</div></div>
-<div class="topbtns"><button id="installBtn">⬇ INSTALL</button><button id="themeBtn" aria-label="Toggle light or dark mode" title="Light / dark">☾</button></div></div>
+<div class="topbtns"><button id="reminderBtn" aria-pressed="false" title="Daily 10am reminder">🔔 OFF</button><button id="installBtn">⬇ INSTALL</button><button id="themeBtn" aria-label="Toggle light or dark mode" title="Light / dark">☾</button></div></div>
 <div class="modes"><button id="dailyBtn">● DAILY</button><button id="practiceBtn">○ PRACTICE</button></div>
 <div class="stats"><span>ROUND <b id="round">1/3</b></span><span>TIME <b id="time">0:00</b></span>
 <span>SCORE <b id="score">0</b></span><span>STREAK <b id="streak">0</b></span></div>
@@ -69,7 +71,7 @@ font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:va
 <div class="actions"><button id="undoBtn">⌫ UNDO</button><button id="clearBtn">CLEAR</button>
 <button id="hintBtn">💡 HINT −75</button><button id="shareBtn">SHARE</button></div>
 <div class="found" id="found"></div></section>
-<p class="help"><button id="reminderBtn">🔔 Daily 10am reminder</button> <span id="reminderState"></span><br>Drag or tap neighbouring dots (diagonals count).<br>
+<p class="help">Drag or tap neighbouring dots (diagonals count).<br>
 Keyboard: arrows move · Enter picks · ⌫ undo · H hint</p>
 </main>
 <dialog id="installDlg"><h2>INSTALL QUIX</h2><div id="installSteps"></div>
@@ -280,16 +282,22 @@ addEventListener("keydown",e=>{
  else if(e.key.toLowerCase()==="h")hint();
 });
 /* Daily 10am reminder — honest limits: QUIX has no server, so there is
-   no true push. The reminder fires at 10:00 while QUIX is open, or when
-   QUIX is next opened after 10:00. On iPhone it needs QUIX installed to
-   the Home Screen and notification permission allowed. */
-function reminderOn(){return localStorage.getItem("quix-reminder")==="on"}
+   no true push. It fires at 10:00 while QUIX is open, or when QUIX is
+   next opened after 10:00. ON means notification permission is really
+   granted; anything else shows OFF. On iPhone it needs QUIX installed
+   to the Home Screen first — Safari tabs cannot ask or send. */
+const isIOSDevice=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||
+ (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const notifPerm=()=>typeof Notification==="undefined"?"unsupported":Notification.permission;
+function reminderOn(){return localStorage.getItem("quix-reminder")==="on"&&notifPerm()==="granted"}
 function paintReminder(){
- $("reminderBtn").className=reminderOn()?"on":"";
- $("reminderState").textContent=reminderOn()
-  ?(typeof Notification!=="undefined"&&Notification.permission==="granted"
-    ?"on — 10:00 daily":"on — notifications not allowed yet")
-  :"off";
+ if(localStorage.getItem("quix-reminder")==="on"&&notifPerm()!=="granted")
+  localStorage.setItem("quix-reminder","off"); /* was never really on */
+ const on=reminderOn(),b=$("reminderBtn");
+ b.className=on?"on":"";b.textContent=on?"🔔 ON":"🔔 OFF";
+ b.setAttribute("aria-pressed",on?"true":"false");
+ b.title=on?"Daily 10am reminder on — tap to turn off":"Daily 10am reminder off — tap to turn on";
 }
 async function fireReminder(){
  const title="QUIX — today's 3 words are ready ●";
@@ -299,9 +307,7 @@ async function fireReminder(){
   const reg=await navigator.serviceWorker?.getRegistration();
   if(reg&&reg.showNotification){await reg.showNotification(title,opts);return true}
  }catch(_){}
- try{if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
-  new Notification(title,opts);return true}}catch(_){}
- msg("🔔 Today's QUIX is ready — 3 new words!");
+ try{if(notifPerm()==="granted"){new Notification(title,opts);return true}}catch(_){}
  return false;
 }
 async function checkReminder(){
@@ -312,7 +318,7 @@ async function checkReminder(){
  if(localStorage.getItem("quix-last")===today())return;
  if(localStorage.getItem("quix-reminded")===today())return;
  localStorage.setItem("quix-reminded",today());
- await fireReminder();
+ if(!await fireReminder())msg("🔔 Today's QUIX is ready — 3 new words!");
 }
 function scheduleReminder(){
  const now=new Date(),next=new Date(now);next.setHours(10,0,0,0);
@@ -321,22 +327,26 @@ function scheduleReminder(){
 }
 $("reminderBtn").onclick=async()=>{
  if(reminderOn()){localStorage.setItem("quix-reminder","off");paintReminder();
-  msg("Daily reminder off.");return}
- localStorage.setItem("quix-reminder","on");
- let perm="unsupported";
- if(typeof Notification!=="undefined"){
-  perm=Notification.permission;
-  if(perm==="default"){try{perm=await Notification.requestPermission()}catch(_){}}
+  msg("🔔 Daily reminder off.");return}
+ if(isIOSDevice()&&!isStandalone()){
+  localStorage.setItem("quix-reminder","off");paintReminder();
+  msg("🔔 Install QUIX to your Home Screen first, open it from its icon, then tap 🔔 — Safari tabs can't send notifications.");
+  try{$("installBtn").click()}catch(_){}return}
+ const perm=notifPerm();
+ if(perm==="unsupported"){localStorage.setItem("quix-reminder","off");paintReminder();
+  msg("🔔 Notifications aren't supported in this browser, so the reminder stays off.");return}
+ if(perm==="denied"){localStorage.setItem("quix-reminder","off");paintReminder();
+  msg("🔔 Notifications are blocked for QUIX. Allow them in Settings → Notifications → QUIX, then tap 🔔 again.");return}
+ let result=perm;
+ if(perm==="default"){try{result=await Notification.requestPermission()}catch(_){}if(!result)result=notifPerm()}
+ if(result==="granted"){
+  localStorage.setItem("quix-reminder","on");paintReminder();
+  msg("🔔 Reminder ON for 10:00. No server push, so it fires while QUIX is open, or when you next open it after 10.");
+  checkReminder();
+ }else{
+  localStorage.setItem("quix-reminder","off");paintReminder();
+  msg("🔔 Notifications not allowed, so the reminder is OFF. Tap 🔔 to try again.");
  }
- paintReminder();
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- if(perm==="granted")
-  msg("🔔 Reminder on for 10:00. No server push, so it fires while QUIX is open, or when you next open it after 10.");
- else if(ios&&!standalone)
-  msg("🔔 Reminder set. On iPhone, install QUIX to your Home Screen first (⬇ INSTALL), then allow notifications — Safari tabs can't send them.");
- else
-  msg("🔔 Reminder set, but notifications aren't allowed. You'll get an in-app nudge when you open QUIX after 10:00.");
- checkReminder();
 };
 paintReminder();scheduleReminder();
 setInterval(checkReminder,60000);

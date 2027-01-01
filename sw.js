@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="quix-v4";
+const CACHE="quix-v5";
 const CORE=["./","./index.html","./manifest.webmanifest?v=2","./image.png?v=2"];
 self.addEventListener("install",e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
