@@ -54,7 +54,9 @@ font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:va
 .dot small{position:absolute;top:4%;right:12%;font-size:11px;font-weight:900;z-index:3}
 .dot.hint i{animation:pulse .45s 3}@keyframes pulse{50%{transform:scale(1.3)}}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.actions button{min-width:0;padding:10px 2px;font-size:12px;white-space:nowrap}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.actions button{min-width:0;padding:10px 2px;font-size:12px;white-space:nowrap;overflow:hidden}
+#hintBtn{font-size:10.5px;letter-spacing:-.02em;padding:10px 0}
+#hintBtn:disabled{opacity:.45;cursor:default;transform:none}
 .found{text-align:center;margin-top:8px;font-size:12px;color:var(--mut);line-height:1.7;word-break:break-word}
 .help{text-align:center;color:var(--mut);font-size:11px;line-height:1.45;margin:8px 0 0}
 </style></head><body><main>
@@ -69,10 +71,10 @@ font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:va
 <div class="boardWrap" id="wrap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="line" points=""/></svg>
 <div class="board" id="board"></div></div>
 <div class="actions"><button id="undoBtn">⌫ UNDO</button><button id="clearBtn">CLEAR</button>
-<button id="hintBtn">💡 HINT −75</button><button id="shareBtn">SHARE</button></div>
+<button id="hintBtn">💡 HINT −100</button><button id="shareBtn">SHARE</button></div>
 <div class="found" id="found"></div></section>
 <p class="help">Drag or tap neighbouring dots (diagonals count).<br>
-Keyboard: arrows move · Enter picks · ⌫ undo · H hint</p>
+Keyboard: arrows move · Enter picks · ⌫ undo · H hint (one per puzzle, −100)</p>
 </main>
 <dialog id="installDlg"><h2>INSTALL QUIX</h2><div id="installSteps"></div>
 <button id="installClose" class="on">Got it</button></dialog>
@@ -163,6 +165,7 @@ function render(){
  else $("board").innerHTML="";
  $("line").setAttribute("points",chain.map(i=>`${(i%5)*20+10},${((i/5)|0)*20+10}`).join(" "));
  $("found").textContent=foundWords.length?"Found: "+foundWords.join(" · "):"";
+ const hb=$("hintBtn");hb.disabled=hints>=1||finished;hb.textContent=hints>=1?"💡 HINT USED":"💡 HINT −100";
 }
 function msg(t){$("msg").textContent=t}
 function startRound(){
@@ -190,7 +193,7 @@ function completeDaily(){
 function win(){
  finished=true;
  const secs=((Date.now()-roundStart)/1000)|0;
- const pts=Math.max(100,1000-secs*3-hints*75);
+ const pts=Math.max(100,1000-secs*3-hints*100);
  score+=pts;foundWords.push(entry.w);render();
  if(mode==="daily"&&round===2){completeDaily();render();
   msg(`🎉 Daily done! ${entry.w} +${pts}. Score ${score}, streak ${streak()}. Tap SHARE.`);return}
@@ -259,10 +262,11 @@ $("clearBtn").onclick=()=>{if(!finished){chain=[];msg("Cleared. Start on the rin
 $("hintBtn").onclick=hint;
 function hint(){
  if(finished)return;
+ if(hints>=1){msg("Only one hint per puzzle — already used.");return}
  const next=puzzle.path[chain.length];
  if(next==null)return;
- hints++;score=Math.max(0,score-0); /* cost taken from round points */
- msg(`Hint: next dot is ${puzzle.grid[next]} (pulsing). −75 from this round.`);
+ hints=1; /* one hint per puzzle, cost taken from round points */
+ msg(`Hint: next dot is ${puzzle.grid[next]} (pulsing). −100 from this round.`);
  render();const el=document.querySelector(`[data-i="${next}"]`);if(el)el.classList.add("hint");
 }
 $("dailyBtn").onclick=()=>newGame("daily");
