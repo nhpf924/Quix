@@ -38,7 +38,7 @@ svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index
 polyline{fill:none;stroke:var(--fg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7}
 .board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
 .dot{touch-action:none;-webkit-user-select:none;position:relative;border:0;background:transparent;padding:0;display:grid;place-items:center}
-.dot i{width:64%;aspect-ratio:1;border:2.5px solid var(--line);border-radius:50%;display:grid;place-items:center;
+.dot{min-width:0;min-height:0}.dot i{width:78%;aspect-ratio:1;border:2.5px solid var(--line);border-radius:50%;display:grid;place-items:center;
 font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:var(--bg);transition:transform .12s}
 .dot.sel i{background:var(--fg);color:var(--inv);transform:scale(1.14)}
 .dot.start i{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--fg)}
@@ -181,9 +181,23 @@ function pick(i){
 }
 function shake(){const w=$("wrap");w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake")}
 function cellFromPoint(cx,cy){
- const r=$("wrap").getBoundingClientRect();
- const x=Math.floor((cx-r.left)/r.width*5),y=Math.floor((cy-r.top)/r.height*5);
- return(x>=0&&x<5&&y>=0&&y<5)?y*5+x:null;
+ const r=$("wrap").getBoundingClientRect(),cw=r.width/5,ch=r.height/5;
+ const fx=(cx-r.left)/cw-.5,fy=(cy-r.top)/ch-.5;
+ let x=Math.min(4,Math.max(0,Math.round(fx))),y=Math.min(4,Math.max(0,Math.round(fy)));
+ if(fx<-.85||fx>4.85||fy<-.85||fy>4.85||Math.hypot(fx-x,fy-y)>.95)return null;
+ let i=y*5+x;
+ // Forgiving: if that dot can't follow the last pick, snap to the nearest
+ // neighbouring dot of the last pick (finger near A but clipping N/edge).
+ if(chain.length&&!finished){
+  const last=chain[chain.length-1];
+  if(i!==last&&i!==chain[chain.length-2]&&!adjacent(last,i)){
+   let best=null,bd=1e9;
+   for(const n of NB(last)){if(chain.includes(n))continue;
+    const d=Math.hypot(fx-n%5,fy-((n/5)|0));if(d<bd){bd=d;best=n}}
+   if(best!=null&&bd<1.35)i=best;
+  }
+ }
+ return i;
 }
 let lastPt=null;
 function traceTo(cx,cy){
