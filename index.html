@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="QUIX">
 <title>QUIX — dot-path word hunt</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="image.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon.png" type="image/png">
+<link rel="icon" href="image.png" type="image/png">
 <script>try{var t=localStorage.getItem("quix-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.getElementById("themeColor").content=t==="dark"?"#0047c7":"#f9a8d4"}catch(e){}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -295,7 +295,7 @@ function paintReminder(){
 async function fireReminder(){
  const title="QUIX — today's 3 words are ready ●";
  const opts={body:"Trace today's hidden words and keep your streak alive.",
-  icon:"icon.png",badge:"icon.png",tag:"quix-daily"};
+  icon:"image.png",badge:"image.png",tag:"quix-daily"};
  try{
   const reg=await navigator.serviceWorker?.getRegistration();
   if(reg&&reg.showNotification){await reg.showNotification(title,opts);return true}

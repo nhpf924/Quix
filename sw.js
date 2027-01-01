@@ -1,10 +1,10 @@
 "use strict";
-const CACHE="quix-v2";
+const CACHE="quix-v3";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await c.addAll(CORE);
-  try{await c.add("./icon.png")}catch(_){}
+  try{await c.add("./image.png")}catch(_){}
   await self.skipWaiting();
 })())});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{

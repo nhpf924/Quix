@@ -12,13 +12,13 @@
   "lang": "en-GB",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "image.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.png",
+      "src": "image.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
