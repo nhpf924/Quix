@@ -8,7 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QUIX">
 <title>QUIX — dot-path word hunt</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='black'/%3E%3Ccircle cx='30' cy='30' r='12' fill='white'/%3E%3Ccircle cx='70' cy='50' r='12' fill='white'/%3E%3Ccircle cx='35' cy='75' r='12' fill='white'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.png" type="image/png">
 <script>try{var t=localStorage.getItem("quix-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.getElementById("themeColor").content=t==="dark"?"#0047c7":"#f9a8d4"}catch(e){}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -24,6 +27,10 @@ button{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--
 padding:8px 12px;font-weight:700;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.96)}button.on{background:var(--fg);color:var(--inv)}
 #themeBtn{font-size:18px;line-height:1;padding:8px 12px;flex:none}
+.topbtns{display:flex;gap:6px;flex:none;align-items:center}
+#installBtn{font-size:12px;padding:10px 12px;white-space:nowrap}
+dialog{background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:20px;max-width:min(400px,92vw);padding:20px;font-family:inherit;line-height:1.6}
+dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{margin:0 0 8px;letter-spacing:.15em}dialog ol{margin:8px 0;padding-left:22px}
 .modes{display:flex;gap:8px;margin:10px 0 6px}.modes button{flex:1;min-width:0;padding:8px 4px}
 .stats{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut);margin:6px 2px;white-space:nowrap}
 .stats b{color:var(--fg)}
@@ -51,7 +58,7 @@ font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:va
 .help{text-align:center;color:var(--mut);font-size:11px;line-height:1.45;margin:8px 0 0}
 </style></head><body><main>
 <div class="top"><div><h1>QUIX</h1><div class="sub">dot-path word hunt</div></div>
-<button id="themeBtn" aria-label="Toggle light or dark mode" title="Light / dark">☾</button></div>
+<div class="topbtns"><button id="installBtn">⬇ INSTALL</button><button id="themeBtn" aria-label="Toggle light or dark mode" title="Light / dark">☾</button></div></div>
 <div class="modes"><button id="dailyBtn">● DAILY</button><button id="practiceBtn">○ PRACTICE</button></div>
 <div class="stats"><span>ROUND <b id="round">1/3</b></span><span>TIME <b id="time">0:00</b></span>
 <span>SCORE <b id="score">0</b></span><span>STREAK <b id="streak">0</b></span></div>
@@ -66,6 +73,9 @@ font-style:normal;font-size:clamp(17px,5.5vw,25px);font-weight:900;background:va
 <p class="help">Drag or tap neighbouring dots (diagonals count).<br>
 Keyboard: arrows move · Enter picks · ⌫ undo · H hint</p>
 </main>
+<dialog id="installDlg"><h2>INSTALL QUIX</h2><div id="installSteps"></div>
+<button id="installClose" class="on">Got it</button></dialog>
+
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -244,5 +254,29 @@ addEventListener("keydown",e=>{
  else if(e.key==="Backspace"){chain.pop();render()}
  else if(e.key.toLowerCase()==="h")hint();
 });
+/* PWA install + offline */
+let deferredInstall=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(standalone)$("installBtn").hidden=true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+addEventListener("appinstalled",()=>{$("installBtn").hidden=true;deferredInstall=null});
+$("installBtn").onclick=async()=>{
+  if(deferredInstall){deferredInstall.prompt();
+    const choice=await deferredInstall.userChoice;deferredInstall=null;
+    if(choice.outcome==="accepted")$("installBtn").hidden=true;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  $("installSteps").innerHTML=ios
+    ?"<p>On iPhone / iPad:</p><ol><li>Tap the <b>Share</b> button ⬆ in Safari</li>"+
+     "<li>Tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>"+
+     "<p>QUIX then opens full-screen from its own icon, and works offline.</p>"
+    :"<p>Open your browser menu (⋮ or …) and tap <b>Install app</b> / "+
+     "<b>Add to Home Screen</b>.</p><p>QUIX then opens full-screen from its own icon, and works offline.</p>";
+  const dlg=$("installDlg");
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+};
+$("installClose").onclick=()=>$("installDlg").close();
+if("serviceWorker" in navigator)
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 newGame("daily");
 </script></body></html>

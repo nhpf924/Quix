@@ -1,0 +1,33 @@
+{
+  "name": "QUIX \u2014 dot-path word hunt",
+  "short_name": "QUIX",
+  "description": "Trace the hidden word through touching dots. Daily and practice rounds.",
+  "id": ".",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000814",
+  "theme_color": "#0047c7",
+  "lang": "en-GB",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
